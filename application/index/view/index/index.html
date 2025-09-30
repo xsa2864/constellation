@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{$site.name|htmlentities}</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .current-time {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .country-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .country-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .country-title {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .status-active {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status-paused {
+            background: #f44336;
+            color: white;
+        }
+        
+        .countdown {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border-radius: 15px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .countdown-label {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .countdown-time {
+            font-size: 1.5em;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .zodiac-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .zodiac-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .zodiac-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .zodiac-card.current {
+            border-color: #FFD700;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: white;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px #FFD700; }
+            to { box-shadow: 0 0 30px #FFA500; }
+        }
+        
+        .zodiac-symbol {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .zodiac-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .zodiac-date {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .zodiac-card.current .zodiac-date {
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .zodiac-result {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        
+        .zodiac-card.current .zodiac-result {
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .announcements {
+            margin-top: 40px;
+        }
+        
+        .announcements h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .announcement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .announcement-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .announcement-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .announcement-content {
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .announcement-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .zodiac-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .countdown-time {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1>🌟 {$site.name|htmlentities}</h1>
+                <div class="current-time">当前时间: {{ currentTime }}</div>
+            </div>
+            
+            <div v-for="(country, index) in countries">
+
+                <div class="country-section">
+                    <div class="country-header">
+                        <div class="country-title">{{ country.name }}</div>
+                        <div :class="['status-badge', country.status === 'active' ? 'status-active' : 'status-paused']">
+                            {{ country.status === 'active' ? '运行中' : '已暂停' }}
+                        </div>
+                    </div>
+                    <div class="countdown">
+                        <div class="countdown-label">距离下次公布:</div>
+                        <div class="countdown-time">{{ country.countdown }}</div>
+                    </div>
+                    <div class="zodiac-grid">
+                        <div v-for="(zodiac, index) in zodiacSigns" 
+                             :key="index"
+                             :class="['zodiac-card', { 'current': index === country.currentZodiac }]">
+                            <div class="zodiac-symbol">{{ zodiac.symbol }}</div>
+                            <div class="zodiac-name">{{ zodiac.name }}</div>
+                            <div class="zodiac-date">{{ zodiac.date }}</div>
+                            <!-- <div class="zodiac-result">{{ country.results[index] }}</div> -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            
+            <!-- 公告栏 -->
+            <div class="announcements">
+                <h2>📢 公告栏</h2>
+                <div class="announcement-grid">
+                    <div v-for="(announcement, index) in announcements" 
+                         :key="index"
+                         class="announcement-card">
+                        <div class="announcement-title">{{ announcement.title }}</div>
+                        <div class="announcement-content" 
+                             :style="{ color: '#333', fontWeight: 'normal', fontStyle: 'normal' }" 
+                             v-html="announcement.content"> 
+                        </div>
+                        <img v-if="announcement.images" :src="announcement.images" class="announcement-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentTime: '',
+                    zodiacSigns: [
+                        {name: '白羊座', symbol: '♈', date: '3/21-4/19'},
+                        {name: '金牛座', symbol: '♉', date: '4/20-5/20'},
+                        {name: '双子座', symbol: '♊', date: '5/21-6/21'},
+                        {name: '巨蟹座', symbol: '♋', date: '6/22-7/22'},
+                        {name: '狮子座', symbol: '♌', date: '7/23-8/22'},
+                        {name: '处女座', symbol: '♍', date: '8/23-9/22'},
+                        {name: '天秤座', symbol: '♎', date: '9/23-10/23'},
+                        {name: '天蝎座', symbol: '♏', date: '10/24-11/22'},
+                        {name: '射手座', symbol: '♐', date: '11/23-12/21'},
+                        {name: '摩羯座', symbol: '♑', date: '12/22-1/19'},
+                        {name: '水瓶座', symbol: '♒', date: '1/20-2/18'},
+                        {name: '双鱼座', symbol: '♓', date: '2/19-3/20'}
+                    ],
+                    countries: {},
+                    announcements: [
+                        {
+                            title: '',
+                            content: '', 
+                            images: ''
+                        }
+                    ]
+                }
+            },
+            methods: {
+                getNewsList() {
+                    axios.get('/api/news/getList').then(res => {
+                        let da=res.data.data
+                        if(da.total>0){
+                            this.announcements=da.data
+                        } 
+                    }).catch(err => {
+                      console.error(err);
+                    });
+                },
+                getConstellationList() {
+                    axios.get('/api/constellation/getList').then(res => {
+                        let da=res.data.data
+                        this.countries=da
+                        console.log(da);
+                    }).catch(err => {
+                      console.error(err);
+                    });
+                },
+                generateRandomResults() { 
+                    return Array(12).fill(0).map(() => Math.floor(Math.random() * 1000));
+                },                
+                updateCurrentTime() {
+                    const now = new Date();
+                    this.currentTime = now.toLocaleString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                },  
+                updateCountdowns() {
+                    const now = Date.now();
+                    
+                    Object.keys(this.countries).forEach(country => {
+                        const timeLeft = this.countries[country].nextUpdate - now;
+
+                        if (timeLeft > 0) {
+                            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                            
+                            this.countries[country].countdown = 
+                                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                        } else {
+                            this.countries[country].countdown = '00:00:00';
+                            this.handleCountryUpdate(country);
+                        }
+                    });
+                },
+                
+                handleCountryUpdate(country) {
+                    if (this.countries[country].status === 'paused') return;
+                    
+                    // 更新所有星座的结果
+                    this.countries[country].currentZodiac = this.countries[country].number;
+                }
+            },
+            mounted() {
+                this.getNewsList();
+                this.getConstellationList();
+                // 初始化时间
+                this.updateCurrentTime();
+                
+                // 设置定时器
+                setInterval(() => {
+                    this.updateCurrentTime();
+                }, 1000);
+                
+                setInterval(() => {
+                    this.updateCountdowns();
+                }, 1000);
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
